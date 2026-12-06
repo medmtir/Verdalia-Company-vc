@@ -702,6 +702,7 @@ export function getInitialDatabaseState(): DatabaseState {
           whatsapp: "+216 53 228 867",
           email: "Bousalemiheb8@gmail.com",
           notes: "Commercial & Executive Director",
+          is_active: true,
         },
         {
           name: "Aymen Braham",
@@ -710,6 +711,7 @@ export function getInitialDatabaseState(): DatabaseState {
           whatsapp: "+216 98 462 421",
           email: "aymen_braham@outlook.fr",
           notes: "International B2B Sales & Client Relations",
+          is_active: true,
         },
         {
           name: "Badie Amarie",
@@ -718,6 +720,7 @@ export function getInitialDatabaseState(): DatabaseState {
           whatsapp: "+216 26 540 868",
           email: "amari.badi31989@gmail.com",
           notes: "Owner of Amari Olive Mill & Terroir Sourcing",
+          is_active: true,
         },
       ],
       social_links: {

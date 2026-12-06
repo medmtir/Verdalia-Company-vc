@@ -402,14 +402,15 @@ export default function ContactPage() {
               </div>
 
               {/* Partners List */}
+              {contacts.length > 0 && (
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-verdalia-olive mb-4">
                   {dict.contactPage.partnersTitle}
                 </h3>
                 <div className="space-y-4">
-                  {contacts.map((c) => (
+                  {contacts.map((c, idx) => (
                     <div
-                      key={c.name}
+                      key={`${c.name}-${idx}`}
                       className="p-5 bg-white rounded-lg border border-verdalia-border shadow-card space-y-2 text-xs"
                     >
                       <div className="flex justify-between items-start">
@@ -420,15 +421,16 @@ export default function ContactPage() {
                           <p className="text-verdalia-gold font-semibold uppercase tracking-wider text-[11px]">
                             {c.role}
                           </p>
-                          {c.subtitle && (
+                          {(c.subtitle || c.notes) && (
                             <p className="text-[10px] text-verdalia-olive font-medium">
-                              {c.subtitle}
+                              {c.subtitle || c.notes}
                             </p>
                           )}
                         </div>
                       </div>
 
                       <div className="pt-2 border-t border-verdalia-border/60 flex flex-col gap-1.5 text-verdalia-gray">
+                        {c.phone && (
                         <a
                           href={`tel:${(c.phone ?? "").replace(/\s+/g, "")}`}
                           className="flex items-center gap-2 hover:text-verdalia-olive transition-colors font-medium"
@@ -436,6 +438,8 @@ export default function ContactPage() {
                           <Phone className="w-3.5 h-3.5 text-verdalia-olive" />
                           <span>{c.phone} (Call / WhatsApp)</span>
                         </a>
+                        )}
+                        {c.email && (
                         <a
                           href={`mailto:${c.email}`}
                           className="flex items-center gap-2 hover:text-verdalia-olive transition-colors"
@@ -443,11 +447,13 @@ export default function ContactPage() {
                           <Mail className="w-3.5 h-3.5 text-verdalia-olive" />
                           <span>{c.email}</span>
                         </a>
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
+              )}
             </div>
 
             {/* Right: Commercial Quotation Form */}

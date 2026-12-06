@@ -54,10 +54,14 @@ export default function ContactsManagementPage() {
     }
   };
 
-  const updatePartner = (index: number, field: string, val: string) => {
+  const updatePartner = (index: number, field: string, val: string | boolean) => {
     if (!settings) return;
     const newPartners = [...settings.partners];
-    newPartners[index] = { ...newPartners[index], [field]: val };
+    const updated = { ...newPartners[index], [field]: val };
+    if (field === "phone" && typeof val === "string") {
+      updated.whatsapp = val;
+    }
+    newPartners[index] = updated;
     setSettings({ ...settings, partners: newPartners });
   };
 
@@ -189,37 +193,86 @@ export default function ContactsManagementPage() {
 
         {/* Partners & Executive Directors */}
         <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
-          <div className="border-b border-gray-100 pb-3">
-            <h3 className="font-serif text-base font-bold text-verdalia-dark">
-              Leadership & Executive Partners
-            </h3>
-            <p className="text-xs text-gray-500">
-              Displayed in About Us, Contact page, and Footer.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3">
+            <div>
+              <h3 className="font-serif text-base font-bold text-verdalia-dark">
+                Leadership & Executive Partners
+              </h3>
+              <p className="text-xs text-gray-500">
+                Edit, activate/deactivate, or delete partners. Active partners appear in About Us, Contact page, and Footer. Remember to click Save after making changes.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="btn-primary py-2 px-4 text-xs font-bold uppercase tracking-wider flex items-center gap-2 self-start sm:self-auto"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? "Saving..." : "Save Changes"}</span>
+            </button>
           </div>
 
-          <div className="space-y-6">
-            {settings.partners.map((partner, index) => (
+          <div className="space-y-4">
+            {settings.partners.length === 0 && (
+              <div className="p-6 text-center text-xs text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                No partners configured. Click &ldquo;Add New Partner&rdquo; below to add one, then save.
+              </div>
+            )}
+            {settings.partners.map((partner, index) => {
+              const isActive = partner.is_active !== false;
+              return (
               <div
                 key={index}
-                className="p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3"
+                className={`p-4 rounded-lg border space-y-3 transition-opacity ${
+                  isActive
+                    ? "bg-gray-50 border-gray-200"
+                    : "bg-gray-100/70 border-gray-200/70 opacity-65"
+                }`}
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-verdalia-olive">Partner #{index + 1}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!settings) return;
-                      const newPartners = settings.partners.filter((_, i) => i !== index);
-                      setSettings({ ...settings, partners: newPartners });
-                    }}
-                    className="p-1 text-gray-400 hover:text-red-600 rounded transition-colors"
-                    title="Remove Partner"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                <div className="flex items-center justify-between mb-3 gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xs font-bold text-verdalia-olive">
+                      Partner #{index + 1}
+                    </span>
+                    <span
+                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                        isActive
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-gray-200 text-gray-600"
+                      }`}
+                    >
+                      {isActive ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <label className="flex items-center gap-1.5 cursor-pointer select-none">
+                      <span className="text-[11px] font-semibold text-gray-600">
+                        {isActive ? "Visible" : "Hidden"}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={isActive}
+                        onChange={(e) =>
+                          updatePartner(index, "is_active", e.target.checked)
+                        }
+                        className="w-4 h-4 text-verdalia-olive rounded cursor-pointer accent-verdalia-olive"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!settings) return;
+                        const newPartners = settings.partners.filter((_, i) => i !== index);
+                        setSettings({ ...settings, partners: newPartners });
+                      }}
+                      className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                      title="Delete Partner"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
                   <div>
                     <label className="block text-[10px] font-bold uppercase text-gray-500 mb-1">
                       Partner Name
@@ -244,6 +297,28 @@ export default function ContactsManagementPage() {
                       onChange={(e) =>
                         updatePartner(index, "role", e.target.value)
                       }
+                      className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase text-gray-500 mb-1">
+                      Subtitle / Note
+                    </label>
+                    <input
+                      type="text"
+                      value={partner.subtitle ?? partner.notes ?? ""}
+                      onChange={(e) => {
+                        if (!settings) return;
+                        const newPartners = [...settings.partners];
+                        newPartners[index] = {
+                          ...newPartners[index],
+                          subtitle: e.target.value,
+                          notes: e.target.value,
+                        };
+                        setSettings({ ...settings, partners: newPartners });
+                      }}
+                      placeholder="Optional note..."
                       className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded"
                     />
                   </div>
@@ -277,7 +352,8 @@ export default function ContactsManagementPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
             <button
               type="button"
               onClick={() => {
@@ -293,6 +369,8 @@ export default function ContactsManagementPage() {
                       whatsapp: "",
                       email: "",
                       notes: "",
+                      subtitle: "",
+                      is_active: true,
                     },
                   ],
                 });

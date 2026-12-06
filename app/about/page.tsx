@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { useI18n } from "@/lib/i18n/context";
+import { useSiteSettings } from "@/lib/context/site-settings-context";
 import dynamic from 'next/dynamic';
 const QuoteModal = dynamic(() => import('@/components/ui/QuoteModal').then(m => m.QuoteModal), { ssr: false });
 import {
@@ -23,6 +24,7 @@ import {
 
 export default function AboutPage() {
   const { dict, locale, dir } = useI18n();
+  const { partners } = useSiteSettings();
   const ap = dict.aboutPage;
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
 
@@ -120,48 +122,48 @@ export default function AboutPage() {
     },
   ];
 
-  const leadership = [
-    {
-      name: "Iheb Boussalem",
-      role: locale === "fr" ? "Directeur Général & Associé" : locale === "ar" ? "المدير التنفيذي وشريك" : "Managing Director & Partner",
-      phone: "+216 53 228 867",
-      email: "Bousalemiheb8@gmail.com",
+  const leadershipExtras: Record<string, { role?: string; subtitle?: string; bio?: string }> = {
+    "iheb boussalem": {
+      role: locale === "fr" ? "Directeur Général & Associé" : locale === "ar" ? "المدير التنفيذي وشريك" : undefined,
       bio:
         locale === "fr"
           ? "Supervise la stratégie globale, les partenariats internationaux et les contrats commerciaux de gros volumes."
           : locale === "ar"
           ? "يشرف على التوجه الإستراتيجي، الشراكات الدولية وعقود التصدير الكبرى حول العالم."
           : "Oversees executive strategy, international partnerships, and high-volume commercial contracts worldwide.",
-      cardImg: "/images/cards/iheb-boussalem.jpg",
     },
-    {
-      name: "Aymen Braham",
-      role: locale === "fr" ? "Directeur Commercial & Associé" : locale === "ar" ? "مدير المبيعات وشريك" : "Sales Manager & Partner",
-      phone: "+216 98 462 421",
-      email: "aymen_braham@outlook.fr",
+    "aymen braham": {
+      role: locale === "fr" ? "Directeur Commercial & Associé" : locale === "ar" ? "مدير المبيعات وشريك" : undefined,
       bio:
         locale === "fr"
           ? "Pilote le développement des marchés internationaux, l'intégration des clients et la relation B2B."
           : locale === "ar"
           ? "يقود توسع المبيعات الدولية، مواءمة المواصفات الفنية وبناء علاقات العملاء في الأسواق الخارجية."
           : "Leads global market expansion, client onboarding, technical specifications alignment, and B2B customer relations.",
-      cardImg: "/images/cards/aymen-braham.jpg",
     },
-    {
-      name: "Badie Amarie",
-      role: locale === "fr" ? "Directeur des Achats & Associé" : locale === "ar" ? "مدير المشتريات وشريك" : "Purchasing Manager & Partner",
+    "badie amarie": {
+      role: locale === "fr" ? "Directeur des Achats & Associé" : locale === "ar" ? "مدير المشتريات وشريك" : undefined,
       subtitle: locale === "fr" ? "Propriétaire de l'Huilerie Amari" : locale === "ar" ? "مالك معصرة العماري" : "Owner of Amari Olive Mill",
-      phone: "+216 26 540 868",
-      email: "amari.badi31989@gmail.com",
       bio:
         locale === "fr"
           ? "Gère le sourcing direct depuis les oliveraies, les opérations de mouture moderne et le contrôle de l'extraction à froid."
           : locale === "ar"
           ? "يدير التوريد المباشر من مزارع الزيتون، عمليات العصر الحديثة وضمان جودة الاستخلاص على البارد."
           : "Manages direct sourcing from olive groves, modern milling operations, cold-extraction quality control, and producer partnerships.",
-      cardImg: "/images/cards/badie-amarie.jpg",
     },
-  ];
+  };
+
+  const leadership = partners.map((p) => {
+    const extra = leadershipExtras[p.name.trim().toLowerCase()];
+    return {
+      name: p.name,
+      role: p.role || extra?.role || "",
+      subtitle: p.subtitle || extra?.subtitle,
+      phone: p.phone || "",
+      email: p.email || "",
+      bio: extra?.bio || p.notes || "",
+    };
+  });
 
   return (
     <div className="min-h-screen flex flex-col bg-verdalia-offwhite text-verdalia-dark" dir={dir}>
@@ -308,6 +310,7 @@ export default function AboutPage() {
         </section>
 
         {/* Leadership Team & Business Cards Verification */}
+        {leadership.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-verdalia-olive">
@@ -321,18 +324,19 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {leadership.map((leader) => (
+          <div className={`grid grid-cols-1 ${leadership.length === 1 ? "md:grid-cols-1 max-w-md mx-auto" : leadership.length === 2 ? "md:grid-cols-2 max-w-4xl mx-auto" : "md:grid-cols-3"} gap-8`}>
+            {leadership.map((leader, idx) => (
               <div
-                key={leader.name}
+                key={`${leader.name}-${idx}`}
                 className="bg-white rounded-xl border border-verdalia-border shadow-card overflow-hidden card-hover flex flex-col justify-between"
               >
                 <div className="p-8">
                   <div className="w-12 h-12 rounded-full bg-verdalia-olive/10 text-verdalia-olive flex items-center justify-center font-serif text-lg font-bold mb-4">
                     {leader.name
                       .split(" ")
+                      .filter(Boolean)
                       .map((n) => n[0])
-                      .join("")}
+                      .join("") || "V"}
                   </div>
                   <h3 className="font-serif text-xl font-bold text-verdalia-dark">
                     {leader.name}
@@ -345,12 +349,16 @@ export default function AboutPage() {
                       {leader.subtitle}
                     </p>
                   )}
-                  <p className="text-xs text-verdalia-gray leading-relaxed mt-4">
-                    {leader.bio}
-                  </p>
+                  {leader.bio && (
+                    <p className="text-xs text-verdalia-gray leading-relaxed mt-4">
+                      {leader.bio}
+                    </p>
+                  )}
                 </div>
 
+                {(leader.phone || leader.email) && (
                 <div className="px-8 py-5 bg-verdalia-beige/30 border-t border-verdalia-border/70 space-y-2 text-xs">
+                  {leader.phone && (
                   <a
                     href={`tel:${leader.phone.replace(/\s+/g, "")}`}
                     className="flex items-center gap-2 text-verdalia-dark hover:text-verdalia-olive transition-colors font-medium"
@@ -358,6 +366,8 @@ export default function AboutPage() {
                     <Phone className="w-3.5 h-3.5 text-verdalia-gold" />
                     <span>{leader.phone}</span>
                   </a>
+                  )}
+                  {leader.email && (
                   <a
                     href={`mailto:${leader.email}`}
                     className="flex items-center gap-2 text-verdalia-dark hover:text-verdalia-olive transition-colors"
@@ -365,11 +375,14 @@ export default function AboutPage() {
                     <Mail className="w-3.5 h-3.5 text-verdalia-gold" />
                     <span className="truncate">{leader.email}</span>
                   </a>
+                  )}
                 </div>
+                )}
               </div>
             ))}
           </div>
         </section>
+        )}
       </main>
 
       <Footer />

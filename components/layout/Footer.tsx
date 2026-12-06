@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
   return (
     <footer className="bg-[#192E15] text-[#E5E9E1] border-t border-[#26451F] pt-16 pb-12 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${partners.length > 0 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-12 mb-12`}>
           {/* Brand Column */}
           <div className="space-y-4">
             <VerdaliaLogo variant="footer" href="/" />
@@ -101,6 +101,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Executive Leadership & Contacts */}
+          {partners.length > 0 && (
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-verdalia-gold mb-4">
               {f.leadership}
@@ -139,6 +140,7 @@ export const Footer: React.FC = () => {
               ))}
             </ul>
           </div>
+          )}
 
           {/* Company Office & Origin */}
           <div>

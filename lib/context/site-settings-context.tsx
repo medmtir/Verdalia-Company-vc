@@ -20,8 +20,11 @@ interface Partner {
   name: string;
   role: string;
   phone?: string;
+  whatsapp?: string;
   email?: string;
   subtitle?: string;
+  notes?: string;
+  is_active?: boolean;
 }
 
 export interface SiteSettingsInitialData {
@@ -37,6 +40,7 @@ interface SiteSettingsData {
   generalPhone: string;
   socialLinks: SocialLinks;
   partners: Partner[];
+  allPartners: Partner[];
   refresh: () => Promise<void>;
 }
 
@@ -46,18 +50,21 @@ const DEFAULT_PARTNERS: Partner[] = [
     role: "Managing Director & Partner",
     phone: "+216 53 228 867",
     email: "Bousalemiheb8@gmail.com",
+    is_active: true,
   },
   {
     name: "Aymen Braham",
     role: "Sales Manager & Partner",
     phone: "+216 98 462 421",
     email: "aymen_braham@outlook.fr",
+    is_active: true,
   },
   {
     name: "Badie Amarie",
     role: "Purchasing Manager & Partner • Amari Mill",
     phone: "+216 26 540 868",
     email: "amari.badi31989@gmail.com",
+    is_active: true,
   },
 ];
 
@@ -80,6 +87,7 @@ const SiteSettingsContext = createContext<SiteSettingsData>({
   generalPhone: "+216 53 228 867",
   socialLinks: DEFAULT_SOCIAL_LINKS,
   partners: DEFAULT_PARTNERS,
+  allPartners: DEFAULT_PARTNERS,
   refresh: async () => {},
 });
 
@@ -102,8 +110,8 @@ export const SiteSettingsProvider: React.FC<{
         }
       : DEFAULT_SOCIAL_LINKS
   );
-  const [partners, setPartners] = useState<Partner[]>(
-    initialData?.partners && initialData.partners.length > 0
+  const [allPartners, setAllPartners] = useState<Partner[]>(
+    Array.isArray(initialData?.partners)
       ? initialData.partners
       : DEFAULT_PARTNERS
   );
@@ -120,8 +128,8 @@ export const SiteSettingsProvider: React.FC<{
           whatsapp: initialData.social_links.whatsapp || initialData.whatsapp || "+216 53 228 867",
         });
       }
-      if (initialData.partners && initialData.partners.length > 0) {
-        setPartners(initialData.partners);
+      if (Array.isArray(initialData.partners)) {
+        setAllPartners(initialData.partners);
       }
     }
   }, [initialData]);
@@ -146,8 +154,8 @@ export const SiteSettingsProvider: React.FC<{
               whatsapp: data.siteSettings.social_links.whatsapp || data.siteSettings.whatsapp || "+216 53 228 867",
             });
           }
-          if (data.siteSettings.partners && Array.isArray(data.siteSettings.partners) && data.siteSettings.partners.length > 0) {
-            setPartners(data.siteSettings.partners);
+          if (Array.isArray(data.siteSettings.partners)) {
+            setAllPartners(data.siteSettings.partners);
           }
         }
       }
@@ -173,13 +181,16 @@ export const SiteSettingsProvider: React.FC<{
     };
   }, [refresh]);
 
+  const activePartners = allPartners.filter((p) => p.is_active !== false);
+
   return (
     <SiteSettingsContext.Provider
       value={{
         generalEmail,
         generalPhone,
         socialLinks,
-        partners,
+        partners: activePartners,
+        allPartners,
         refresh,
       }}
     >

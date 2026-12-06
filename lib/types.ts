@@ -125,6 +125,8 @@ export interface ContactPerson {
   whatsapp: string;
   email: string;
   notes?: string;
+  subtitle?: string;
+  is_active?: boolean;
 }
 
 export interface SiteSettings {
